@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sebastián Ucedo IA</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-deep: #05050a;
+            --glass-white: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --accent-cyan: #00e5ff;
+            --accent-magenta: #ff007a;
+            --text-main: #e0e0e0;
+            --safe: #00ff88;
+            --mid: #ffcc00;
+            --danger: #ff4444;
+        }
+
+        * { box-sizing: border-box; font-family: 'Orbitron', 'Segoe UI', sans-serif; }
+        body { 
+            background-color: var(--bg-deep); color: var(--text-main); 
+            margin: 0; padding: 15px; display: flex; justify-content: center;
+            background-image: radial-gradient(circle at top right, #101025, #05050a);
+        }
+
+        .app-container { width: 100%; max-width: 500px; }
+        .header { text-align: center; margin-bottom: 25px; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px; }
+        .header h1 { font-size: 1.4rem; letter-spacing: 2px; color: #fff; margin: 0; }
+
+        .panel { 
+            background: var(--glass-white); border: 1px solid var(--glass-border); 
+            border-radius: 15px; padding: 20px; backdrop-filter: blur(15px); margin-bottom: 20px;
+        }
+
+        .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .team-label { font-size: 0.7rem; color: var(--accent-cyan); text-transform: uppercase; margin-bottom: 10px; display: block; }
+        
+        .field { margin-bottom: 12px; }
+        label { font-size: 0.65rem; color: #888; display: block; margin-bottom: 4px; }
+        input { 
+            width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border);
+            border-radius: 8px; padding: 10px; color: #fff; font-size: 1rem; text-align: center;
+            transition: all 0.3s;
+        }
+        input:focus { border-color: var(--accent-cyan); outline: none; background: rgba(255,255,255,0.05); }
+
+        .btn-main {
+            width: 100%; padding: 18px; border-radius: 12px; border: none;
+            background: rgba(255, 255, 255, 0.1); color: #fff; font-weight: bold;
+            text-transform: uppercase; cursor: pointer; transition: 0.2s;
+            border: 1px solid var(--glass-border); letter-spacing: 1px;
+        }
+        .btn-main:active { background: var(--accent-cyan); color: #000; transform: scale(0.98); }
+
+        /* CIRCULOS */
+        .market-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .circle-card { 
+            background: rgba(0,0,0,0.2); border-radius: 12px; padding: 15px; 
+            text-align: center; border: 1px solid var(--glass-border);
+        }
+        .circle-box { position: relative; width: 70px; height: 70px; margin: 0 auto 10px; }
+        svg { transform: rotate(-90deg); width: 70px; height: 70px; }
+        circle { fill: none; stroke-width: 5; stroke-dasharray: 201; stroke-dashoffset: 201; transition: 1.5s; stroke-linecap: round; }
+        .bg-c { stroke: rgba(255,255,255,0.05); stroke-dashoffset: 0; }
+        .val-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 0.8rem; font-weight: bold; }
+
+        .ia-box { background: rgba(0, 229, 255, 0.05); border: 1px solid var(--accent-cyan); padding: 15px; border-radius: 12px; line-height: 1.5; }
+        .score-list { list-style: none; padding: 0; margin: 10px 0; }
+        .score-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--glass-border); font-size: 0.9rem; }
+
+        .section-title { font-size: 0.8rem; color: var(--accent-magenta); margin: 20px 0 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>SEBASTIÁN UCEDO IA</h1>
+    </div>
+
+    <div class="panel">
+        <div class="input-row">
+            <div>
+                <span class="team-label">Local</span>
+                <div class="field"><label>Partidos</label><input type="number" id="lpj" value="10"></div>
+                <div class="field"><label>Goles Marcados</label><input type="number" id="lga" value="18"></div>
+                <div class="field"><label>Goles Recibidos</label><input type="number" id="lgr" value="9"></div>
+            </div>
+            <div>
+                <span class="team-label">Visitante</span>
+                <div class="field"><label>Partidos</label><input type="number" id="vpj" value="10"></div>
+                <div class="field"><label>Goles Marcados</label><input type="number" id="vga" value="12"></div>
+                <div class="field"><label>Goles Recibidos</label><input type="number" id="vgr" value="15"></div>
+            </div>
+        </div>
+        <button class="btn-main" onclick="runIA()">Ejecutar Análisis Técnico</button>
+    </div>
+
+    <div id="res" class="hidden">
+        <div class="section-title">Análisis de Ganador (1X2)</div>
+        <div class="panel market-grid" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="circle-box">
+                <svg><circle class="bg-c" cx="35" cy="35" r="32"></circle><circle id="cL" cx="35" cy="35" r="32"></circle></svg>
+                <div class="val-text" id="tL">0%</div>
+                <label style="font-size:0.5rem">LOCAL</label>
+            </div>
+            <div class="circle-box">
+                <svg><circle class="bg-c" cx="35" cy="35" r="32"></circle><circle id="cE" cx="35" cy="35" r="32"></circle></svg>
+                <div class="val-text" id="tE">0%</div>
+                <label style="font-size:0.5rem">EMPATE</label>
+            </div>
+            <div class="circle-box">
+                <svg><circle class="bg-c" cx="35" cy="35" r="32"></circle><circle id="cV" cx="35" cy="35" r="32"></circle></svg>
+                <div class="val-text" id="tV">0%</div>
+                <label style="font-size:0.5rem">VISITA</label>
+            </div>
+        </div>
+
+        <div class="section-title">Sugerencia Automática IA</div>
+        <div class="panel ia-box">
+            <div id="iaText" style="font-size: 0.85rem; margin-bottom: 10px;"></div>
+            <div id="iaPick" style="color: var(--accent-cyan); font-weight: bold; border-top: 1px solid var(--accent-cyan); padding-top: 8px;"></div>
+        </div>
+
+        <div class="section-title">Goles: Over / Under</div>
+        <div class="panel market-grid" id="gridGoles"></div>
+
+        <div class="section-title">Mercados de Equipo & BTTS</div>
+        <div class="panel market-grid" id="gridEquipos"></div>
+
+        <div class="section-title">Top 5 Resultados Exactos</div>
+        <div class="panel"><ul id="topScores" class="score-list"></ul></div>
+    </div>
+</div>
+
+<script>
+function fact(n){ return n<=1?1:n*fact(n-1); }
+function pois(k,l){ return (Math.pow(l,k)*Math.exp(-l))/fact(k); }
+
+function setC(id, val) {
+    const c = document.getElementById('c'+id);
+    const t = document.getElementById('t'+id);
+    const off = 201 - (201 * val / 100);
+    c.style.strokeDashoffset = off;
+    t.innerText = val + "%";
+    c.setAttribute('stroke', val > 65 ? '#00ff88' : (val > 40 ? '#ffcc00' : '#ff4444'));
+}
+
+function runIA() {
+    const lpj=parseFloat(document.getElementById('lpj').value)||1, lga=parseFloat(document.getElementById('lga').value)||0, lgr=parseFloat(document.getElementById('lgr').value)||0;
+    const vpj=parseFloat(document.getElementById('vpj').value)||1, vga=parseFloat(document.getElementById('vga').value)||0, vgr=parseFloat(document.getElementById('vgr').value)||0;
+
+    const lamL = ((lga/lpj) + (vgr/vpj)) / 2;
+    const lamV = ((vga/vpj) + (lgr/lpj)) / 2;
+
+    let pL=0, pE=0, pV=0, bS=[], btts=0, m={o05:0,o15:0,o25:0,o35:0,u05:0,u15:0,u25:0,u35:0,l05:0,l15:0,v05:0,v15:0};
+
+    for(let i=0; i<8; i++) {
+        for(let j=0; j<8; j++) {
+            let p = pois(i, lamL) * pois(j, lamV);
+            if(i>j) pL+=p; else if(i==j) pE+=p; else pV+=p;
+            if(i>0 && j>0) btts+=p;
+            let tg = i+j;
+            if(tg>0.5) m.o05+=p; else m.u05+=p;
+            if(tg>1.5) m.o15+=p; else m.u15+=p;
+            if(tg>2.5) m.o25+=p; else m.u25+=p;
+            if(tg>3.5) m.o35+=p; else m.u35+=p;
+            if(i>0.5) m.l05+=p; if(i>1.5) m.l15+=p;
+            if(j>0.5) m.v05+=p; if(j>1.5) m.v15+=p;
+            bS.push({s:i+'-'+j, p:p});
+        }
+    }
+
+    // Normalización al 100%
+    const sum = pL+pE+pV;
+    pL=(pL/sum)*100; pE=(pE/sum)*100; pV=(pV/sum)*100;
+
+    document.getElementById('res').classList.remove('hidden');
+    setC('L', pL.toFixed(1)); setC('E', pE.toFixed(1)); setC('V', pV.toFixed(1));
+
+    const createC = (label, val) => `
+        <div class="circle-card">
+            <div class="circle-box">
+                <svg><circle class="bg-c" cx="35" cy="35" r="32"></circle><circle style="stroke-dashoffset:${201-(201*val/100)}; stroke:${val>65?'#00ff88':(val>40?'#ffcc00':'#ff4444')}" cx="35" cy="35" r="32"></circle></svg>
+                <div class="val-text">${val.toFixed(1)}%</div>
+            </div>
+            <label style="font-size:0.6rem">${label}</label>
+        </div>`;
+
+    document.getElementById('gridGoles').innerHTML = createC("OVER 0.5", m.o05*100)+createC("UNDER 0.5", (1-m.o05)*100)+createC("OVER 1.5", m.o15*100)+createC("UNDER 1.5", (1-m.o15)*100)+createC("OVER 2.5", m.o25*100)+createC("UNDER 2.5", (1-m.o25)*100)+createC("OVER 3.5", m.o35*100)+createC("UNDER 3.5", (1-m.o35)*100);
+    document.getElementById('gridEquipos').innerHTML = createC("LOC O0.5", m.l05*100)+createC("LOC O1.5", m.l15*100)+createC("VIS O0.5", m.v05*100)+createC("VIS O1.5", m.v15*100)+createC("BTTS SÍ", btts*100)+createC("BTTS NO", (1-btts)*100);
+
+    bS.sort((a,b)=>b.p-a.p);
+    let topHTML = ""; for(let i=0; i<5; i++) topHTML += `<li class="score-item"><span>${bS[i].s}</span><span>${(bS[i].p*100).toFixed(1)}%</span></li>`;
+    document.getElementById('topScores').innerHTML = topHTML;
+
+    // IA LOGIC
+    let desc = (lamL+lamV > 2.7) ? "Se espera un encuentro dinámico y de áreas abiertas." : "Se proyecta un partido táctico y cerrado.";
+    let dom = pL > pV + 15 ? "El local tiene el control ofensivo." : (pV > pL + 15 ? "La visita propone mayor peligro." : "Fuerzas muy equilibradas.");
+    document.getElementById('iaText').innerText = `Análisis: ${desc} ${dom} La probabilidad de goles es del ${(m.o15*100).toFixed(1)}% para el Over 1.5.`;
+    
+    let pick = "BAJA CONFIANZA";
+    if(m.o15 > 0.82) pick = "PICK: OVER 1.5 GOLES";
+    else if(pL > 65) pick = "PICK: VICTORIA LOCAL";
+    else if(m.o05 > 0.9) pick = "PICK: OVER 0.5 (STAKE ALTO)";
+    else if(btts > 0.65) pick = "PICK: AMBOS ANOTAN";
+    document.getElementById('iaPick').innerText = "SUGERENCIA: " + pick;
+}
+</script>
+</body>
+</html>
